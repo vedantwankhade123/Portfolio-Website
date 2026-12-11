@@ -174,13 +174,16 @@ export function GithubActivity({
       };
     }
 
-    const chunkSize = Math.ceil(weeks.length / 4);
-    const quarters = [0, 1, 2, 3]
-      .map((qIdx) => {
-        const slice =
-          qIdx === 3
-            ? weeks.slice(qIdx * chunkSize)
-            : weeks.slice(qIdx * chunkSize, (qIdx + 1) * chunkSize);
+    const len = weeks.length;
+    const ranges: [number, number][] = [
+      [0, Math.max(0, len - 39)],
+      [Math.max(0, len - 39), Math.max(0, len - 26)],
+      [Math.max(0, len - 26), Math.max(0, len - 13)],
+      [Math.max(0, len - 13), len],
+    ];
+    const quarters = ranges
+      .map(([start, end], qIdx) => {
+        const slice = weeks.slice(start, end);
         const flat = slice.flat().filter((d): d is ContributionDay => d !== null);
         const firstM = flat[0] ? MONTHS[new Date(`${flat[0].date}T00:00:00`).getMonth()] : "";
         const lastM = flat[flat.length - 1]
