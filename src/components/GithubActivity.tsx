@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Flame, Play, RotateCcw, Trophy, X } from "lucide-react";
+import { Activity, ArrowUpRight, Flame, Play, RotateCcw, Trophy, X } from "lucide-react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 
 interface ContributionDay {
@@ -69,6 +69,8 @@ export function GithubActivity({
   const [error, setError] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inView = useInView(containerRef, { once: false, amount: 0.15 });
+  const [mobileQuarter, setMobileQuarter] = useState<number>(3);
+  const [tappedDay, setTappedDay] = useState<ContributionDay | null>(null);
 
   // Snake game state
   const [gameActive, setGameActive] = useState(false);
@@ -162,6 +164,50 @@ export function GithubActivity({
   }, [days]);
 
   const colsCount = weeks.length || 53;
+
+  const { mobileQuarters, mobileWeeks, mobileMonthLabels } = useMemo(() => {
+    if (!weeks.length) {
+      return {
+        mobileQuarters: [] as { label: string; weeks: (ContributionDay | null)[][] }[],
+        mobileWeeks: [] as (ContributionDay | null)[][],
+        mobileMonthLabels: [] as { label: string; col: number }[],
+      };
+    }
+
+    const chunkSize = Math.ceil(weeks.length / 4);
+    const quarters = [0, 1, 2, 3]
+      .map((qIdx) => {
+        const slice =
+          qIdx === 3
+            ? weeks.slice(qIdx * chunkSize)
+            : weeks.slice(qIdx * chunkSize, (qIdx + 1) * chunkSize);
+        const flat = slice.flat().filter((d): d is ContributionDay => d !== null);
+        const firstM = flat[0] ? MONTHS[new Date(`${flat[0].date}T00:00:00`).getMonth()] : "";
+        const lastM = flat[flat.length - 1]
+          ? MONTHS[new Date(`${flat[flat.length - 1].date}T00:00:00`).getMonth()]
+          : "";
+        const label = firstM && lastM && firstM !== lastM ? `${firstM}–${lastM}` : firstM || `Q${qIdx + 1}`;
+        return { label, weeks: slice };
+      })
+      .filter((q) => q.weeks.length > 0);
+
+    const safeIdx = Math.min(mobileQuarter, Math.max(0, quarters.length - 1));
+    const slice = quarters[safeIdx]?.weeks ?? [];
+    const labels: { label: string; col: number }[] = [];
+    let lastMonth = -1;
+    slice.forEach((col, colIdx) => {
+      const firstValid = col.find((d) => d !== null);
+      if (!firstValid) return;
+      const month = new Date(`${firstValid.date}T00:00:00`).getMonth();
+      if (month !== lastMonth) {
+        if (labels.length === 0 || colIdx - labels[labels.length - 1].col >= 2) {
+          labels.push({ label: MONTHS[month], col: colIdx });
+        }
+        lastMonth = month;
+      }
+    });
+    return { mobileQuarters: quarters, mobileWeeks: slice, mobileMonthLabels: labels };
+  }, [weeks, mobileQuarter]);
 
   const spawnBonus = useCallback(
     (occupied: Set<string>, eaten: Set<string>) => {
@@ -421,7 +467,104 @@ export function GithubActivity({
             </a>
           </div>
         ) : (
-          <div className="overflow-x-auto scrollbar-hide pb-1">
+          <>
+            {/* Mobile Intelligent View (3-month chunks + larger crisp squares + tap tooltip) */}
+            <div className="md:hidden">
+              <div className="flex flex-col gap-2 mb-3">
+                <div className="grid grid-cols-4 gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 text-[11px] font-medium">
+                  {mobileQuarters.map((q, qIdx) => (
+                    <button
+                      key={`${q.label}-${qIdx}`}
+                      type="button"
+                      onClick={() => {
+                        setMobileQuarter(qIdx);
+                        setTappedDay(null);
+                      }}
+                      className={`rounded-full py-1 text-center transition-colors cursor-pointer ${
+                        mobileQuarter === qIdx ? "bg-[#FF5A1F] text-white font-semibold" : "text-white/60 hover:text-white"
+                      }`}
+                    >
+                      {q.label}
+                    </button>
+                  ))}
+                </div>
+                {tappedDay && (
+                  <span className="text-[11px] text-white/75 text-center">
+                    {formatTooltip(tappedDay)}
+                  </span>
+                )}
+              </div>
+
+              {/* Month labels row */}
+              <div className="relative h-4 mb-1.5 ml-8">
+                {mobileMonthLabels.map((m) => (
+                  <span
+                    key={`mob-${m.label}-${m.col}`}
+                    className="absolute top-0 text-[11px] font-medium text-white/50"
+                    style={{ left: `${(m.col / mobileWeeks.length) * 100}%` }}
+                  >
+                    {m.label}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex items-stretch gap-2">
+                <div className="grid grid-rows-7 gap-[4px] text-[10px] font-medium text-white/45 select-none w-6 shrink-0">
+                  <span />
+                  <span className="flex items-center">Mon</span>
+                  <span />
+                  <span className="flex items-center">Wed</span>
+                  <span />
+                  <span className="flex items-center">Fri</span>
+                  <span />
+                </div>
+
+                <div
+                  className="grid flex-1 gap-[4px]"
+                  style={{ gridTemplateColumns: `repeat(${mobileWeeks.length}, minmax(0, 1fr))` }}
+                >
+                  {mobileWeeks.map((week, wIdx) => (
+                    <motion.div
+                      key={`mob-${mobileQuarter}-${wIdx}`}
+                      initial={{ opacity: 0, scale: 0.72, y: 8 }}
+                      animate={inView ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.72, y: 8 }}
+                      transition={{
+                        duration: 0.35,
+                        delay: inView ? wIdx * 0.022 : 0,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="grid grid-rows-7 gap-[4px]"
+                    >
+                      {week.map((day, dIdx) =>
+                        day ? (
+                          <button
+                            key={day.date}
+                            type="button"
+                            onClick={() => setTappedDay(day)}
+                            aria-label={formatTooltip(day)}
+                            className="aspect-square w-full rounded-[4px] cursor-pointer"
+                            style={{
+                              backgroundColor: LEVEL_COLORS[day.level],
+                              boxShadow:
+                                day.level === 0
+                                  ? "inset 0 0 0 1px rgba(255,255,255,0.05)"
+                                  : day.level >= 3
+                                    ? "0 0 10px rgba(255, 90, 31, 0.38)"
+                                    : undefined,
+                            }}
+                          />
+                        ) : (
+                          <div key={`mob-empty-${wIdx}-${dIdx}`} className="aspect-square w-full" />
+                        ),
+                      )}
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop Full-Year Heatmap + Snake Game (unchanged) */}
+            <div className="hidden md:block overflow-x-auto scrollbar-hide pb-1">
             <div className="min-w-[680px]">
               {/* Month labels row */}
               <motion.div
@@ -669,7 +812,8 @@ export function GithubActivity({
                 </div>
               </div>
             </div>
-          </div>
+            </div>
+          </>
         )}
 
         {/* Footer legend & controls */}
@@ -680,15 +824,15 @@ export function GithubActivity({
           className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/50"
         >
           {gameActive ? (
-            <div className="flex flex-wrap items-center gap-3 text-white/75">
-              <span>Use Arrow keys / WASD to steer · Eat orange cells &amp; glowing bonus</span>
-              <div className="inline-flex items-center gap-1 sm:hidden">
-                <button type="button" onClick={() => changeDirection("LEFT")} aria-label="Left" className="p-1.5 rounded-md bg-white/10 text-white"><ArrowLeft size={12} /></button>
-                <button type="button" onClick={() => changeDirection("UP")} aria-label="Up" className="p-1.5 rounded-md bg-white/10 text-white"><ArrowUp size={12} /></button>
-                <button type="button" onClick={() => changeDirection("DOWN")} aria-label="Down" className="p-1.5 rounded-md bg-white/10 text-white"><ArrowDown size={12} /></button>
-                <button type="button" onClick={() => changeDirection("RIGHT")} aria-label="Right" className="p-1.5 rounded-md bg-white/10 text-white"><ArrowRight size={12} /></button>
-              </div>
-            </div>
+            <>
+              <span className="hidden md:inline text-white/75">
+                Use Arrow keys / WASD to steer · Eat orange cells &amp; glowing bonus
+              </span>
+              <span className="md:hidden inline-flex items-center gap-2">
+                <Activity size={13} className="text-[#FF5A1F]" />
+                <span>Live data synced from GitHub</span>
+              </span>
+            </>
           ) : (
             <span className="inline-flex items-center gap-2">
               <Activity size={13} className="text-[#FF5A1F]" />
@@ -733,7 +877,7 @@ export function GithubActivity({
 
           {!loading && !error && weeks.length > 0 && (
             gameActive ? (
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#FF5A1F]/40 bg-[#181513] px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-lg">
+              <div className="hidden md:inline-flex items-center gap-2 rounded-full border border-[#FF5A1F]/40 bg-[#181513] px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-lg">
                 <Flame size={14} className="text-[#FF5A1F]" />
                 <span className="tabular-nums">{score} pts</span>
                 {combo > 1 && (
@@ -767,7 +911,7 @@ export function GithubActivity({
               <button
                 type="button"
                 onClick={startGame}
-                className="inline-flex items-center gap-2 rounded-full bg-[#FF5A1F] hover:bg-[#FF6B2C] text-white px-4 py-2 text-xs sm:text-sm font-semibold transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                className="hidden md:inline-flex items-center gap-2 rounded-full bg-[#FF5A1F] hover:bg-[#FF6B2C] text-white px-4 py-2 text-xs sm:text-sm font-semibold transition-all hover:scale-105 active:scale-95 cursor-pointer"
               >
                 <Play size={13} fill="currentColor" />
                 <span>Play Snake</span>

@@ -1327,7 +1327,7 @@ export function Portfolio() {
           </div>
 
           {/* Mobile only: Explore Work button matching reference design */}
-          <div className="sm:hidden absolute inset-x-0 top-[27%] -translate-y-1/2 z-30 flex justify-center pointer-events-none px-4">
+          <div className="sm:hidden absolute inset-x-0 top-[34%] -translate-y-1/2 z-30 flex justify-center pointer-events-none px-4">
             <motion.button
               type="button"
               onClick={() => onNav("work")}

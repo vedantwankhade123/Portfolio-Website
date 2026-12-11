@@ -30,11 +30,11 @@ export const HERO = {
 export const ABOUT = {
   heading: "Software Engineer",
   summary:
-    "Full Stack Developer with a strong foundation in modern web development and a growing interest in AI-powered applications. I enjoy building scalable, real-world solutions — from intelligent agents to complete web platforms — using the MERN stack and modern APIs. Continuously exploring new technologies, I aim to grow into a proficient full-stack developer who builds impactful, production-ready projects.",
+    "Software Engineer building scalable, production-ready web platforms, intelligent agents, and AI-powered applications with the MERN stack and modern APIs.",
   body:
-    "Focused on [[building scalable AI-powered applications, microservices & software]] with [[standout UI/UX]]. Based in [[Amravati, Maharashtra]], pursuing [[B.Tech CSE · 2023–2027]] at G.H. Raisoni University (CGPA 8.74), with depth in full-stack development, AI, and databases. Currently training through [[Sheryians Cohort 3.0]].",
+    "Focused on [[scalable AI-powered apps, microservices & software]] with [[standout UI/UX]]. Based in [[Amravati, Maharashtra]], pursuing [[B.Tech CSE · 2023–2027]] at G.H. Raisoni University (CGPA 8.74) and training at [[Sheryians Cohort 3.0]].",
   extras: [
-    "I ship real-world client and personal projects — from full-stack web platforms and custom applications to AI-powered software, automation tools, and more.",
+    "I ship real-world client and personal projects — from full-stack platforms to AI-powered software and automation tools.",
   ],
   cta: "See my work",
 } as const;
