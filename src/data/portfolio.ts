@@ -15,6 +15,7 @@ export const SITE = {
   socials: {
     linkedin: "https://www.linkedin.com/in/vedant-wankhade123",
     github: "https://github.com/vedantwankhade123",
+    youtube: "https://www.youtube.com/@binary_things",
     email: "mailto:vedantwankhade47@gmail.com",
   },
 } as const;
@@ -27,13 +28,13 @@ export const HERO = {
 } as const;
 
 export const ABOUT = {
-  heading: "Full Stack Developer",
+  heading: "Software Engineer",
   summary:
     "Full Stack Developer with a strong foundation in modern web development and a growing interest in AI-powered applications. I enjoy building scalable, real-world solutions — from intelligent agents to complete web platforms — using the MERN stack and modern APIs. Continuously exploring new technologies, I aim to grow into a proficient full-stack developer who builds impactful, production-ready projects.",
   body:
-    "Focused on [[Full Stack · AI · UI/UX]]. Based in [[Amravati, Maharashtra]], pursuing [[B.Tech CSE · 2023–2027]] at G.H. Raisoni University (CGPA 8.74), with depth in full-stack development, AI, and databases. Currently training through [[Sheryians Cohort 3.0]].",
+    "Focused on [[building scalable AI-powered applications, microservices & software]] with [[standout UI/UX]]. Based in [[Amravati, Maharashtra]], pursuing [[B.Tech CSE · 2023–2027]] at G.H. Raisoni University (CGPA 8.74), with depth in full-stack development, AI, and databases. Currently training through [[Sheryians Cohort 3.0]].",
   extras: [
-    "I ship real client and personal projects — from e-commerce platforms to Brown AI for Windows and Android, with on-device models, optional cloud AI, and local device pairing.",
+    "I ship real-world client and personal projects — from full-stack web platforms and custom applications to AI-powered software, automation tools, and more.",
   ],
   cta: "See my work",
 } as const;
@@ -274,10 +275,10 @@ export const PROJECTS: Project[] = [
     icon: "🤖",
     gradient: "from-[#FF5A1F] to-[#121212]",
     video: "",
-    thumbnail: "/images/projects/brown-desktop.webp",
-    carouselThumbnail: "/images/projects/brown-carousel.png",
+    thumbnail: "/images/projects/brown-showcase.jpg",
+    carouselThumbnail: "/images/projects/brown-showcase.jpg",
     mobileThumbnail: "/images/projects/brown-mobile.webp",
-    objectFit: "contain",
+    objectFit: "cover",
     liveUrl: "https://usebrown.online",
     githubUrl: "https://github.com/vedantwankhade123/Brown",
     mobileGithubUrl: "https://github.com/vedantwankhade123/Brown-Mobile",
@@ -540,8 +541,8 @@ export const EDUCATION_TIMELINE = [
 
 export const FOOTER = {
   blurb: [
-    "Full-stack developer crafting projects,",
-    "interfaces, and AI-powered experiences.",
+    "Software engineer building scalable applications,",
+    "clean interfaces, and AI-powered systems.",
   ],
   cta: "Let's build something impactful together.",
 } as const;
