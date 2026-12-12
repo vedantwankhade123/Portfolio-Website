@@ -901,7 +901,7 @@ function buildCertModal(id: string, src: string, imageOnly?: boolean): Achieveme
       providerLogo: "https://cdn.simpleicons.org/udemy/A435F0",
       title: "Python Certification",
       subtitle: "(Beginner to Master)",
-      desc: "Instructor: Abdul Bari. Comprehensive Python mastery with data structures, OOP, and real-world problem solving.",
+      desc: "Comprehensive Python mastery with data structures, OOP, and real-world problem solving.",
       verifyUrl: "https://ude.my/UC-914a488d-bd1d-4118-8806-3a85c3acf6c4",
       credentialId: "UC-914a488d-bd1d-4118-8806-3a85c3acf6c4",
       skills: [
@@ -1048,12 +1048,17 @@ function BentoModalDetails({
     <div className="min-w-0 flex-1">
       <div className="relative hidden sm:block">
         {isCert ? (
-          <div className="flex items-center justify-between gap-3 mb-2">
+          <div className="flex items-center justify-between gap-3 mb-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 shadow-sm">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-sm">
                 <PlatformLogo provider={item.provider!} />
               </span>
-              <span className="text-base font-semibold text-white truncate">{item.provider}</span>
+              <div className="flex flex-col justify-center min-w-0 text-left">
+                <span className="text-base font-semibold leading-tight text-white truncate">{item.provider}</span>
+                <span className="text-[11px] font-bold tracking-[0.1em] uppercase leading-tight text-white/75 tabular-nums mt-0.5">
+                  {item.year}
+                </span>
+              </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {item.verifyUrl && (
@@ -1104,34 +1109,51 @@ function BentoModalDetails({
             {item.title}
           </p>
           {item.subtitle && <p className="mt-0.5 text-sm font-medium text-white">{item.subtitle}</p>}
-          <p className="mt-1 text-xs font-bold tracking-[0.14em] uppercase text-white/80 tabular-nums">
-            {item.year}
-          </p>
+          {!isCert && (
+            <p className="mt-1 text-xs font-bold tracking-[0.14em] uppercase text-white/80 tabular-nums">
+              {item.year}
+            </p>
+          )}
         </div>
       </div>
 
       <div className="relative sm:hidden flex flex-col items-center text-center">
         {item.provider && (
-          <div className="flex w-full items-center justify-start gap-2.5 mb-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-sm">
-              <PlatformLogo provider={item.provider} />
-            </span>
-            <span className="text-lg font-semibold leading-none text-white truncate">{item.provider}</span>
+          <div className="flex w-full items-center justify-between gap-2 mb-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-sm">
+                <PlatformLogo provider={item.provider} />
+              </span>
+              <div className="flex flex-col justify-center min-w-0 text-left">
+                <span className="text-base font-semibold leading-tight text-white truncate">{item.provider}</span>
+                <span className="text-[11px] font-bold tracking-[0.1em] uppercase leading-tight text-white/75 tabular-nums mt-0.5">
+                  {item.year}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="shrink-0 rounded-full p-2 text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Close"
+            >
+              <X size={20} />
+            </button>
           </div>
         )}
         <p className="text-lg font-bold leading-snug text-white">{item.title}</p>
         {item.subtitle && <p className="mt-0.5 text-sm font-medium text-white">{item.subtitle}</p>}
-        <p className="mt-1 text-xs font-bold tracking-wide text-white/75 tabular-nums">{item.year}</p>
+        {!isCert && <p className="mt-1 text-xs font-bold tracking-wide text-white/75 tabular-nums">{item.year}</p>}
       </div>
 
       {item.credentialId && (
-        <p className="sm:hidden mt-2.5 text-center text-[11px] font-sans text-white/90 break-all">
+        <p className="sm:hidden mt-2 text-center text-[11px] font-sans text-white/90 break-all">
           Credential ID: <span className="text-white">{item.credentialId}</span>
         </p>
       )}
 
       <div className={`${isCert ? "mt-2" : "mt-2"} text-center`}>
-        {item.desc && <p className="mt-1 text-sm font-light leading-relaxed text-white">{item.desc}</p>}
+        {item.desc && <p className="mt-1 text-sm font-light leading-relaxed text-white text-balance mx-auto max-w-[44ch]">{item.desc}</p>}
         {item.credentialId && (
           <p className="hidden sm:block mt-1.5 text-xs font-sans text-white/90 break-all">
             Credential ID: <span className="text-white">{item.credentialId}</span>
@@ -1140,48 +1162,61 @@ function BentoModalDetails({
       </div>
 
       {item.skills && item.skills.length > 0 && (
-        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-          {item.skills.map((skill) => (
-            <span
-              key={skill}
-              className="liquid-glass-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white"
-            >
-              {skill}
-            </span>
-          ))}
-        </div>
+        <>
+          <div className="mt-3 flex sm:hidden flex-wrap justify-center gap-1.5">
+            {item.skills.map((skill) => (
+              <span
+                key={skill}
+                className="liquid-glass-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+          <div className="mt-3 hidden sm:flex flex-col items-center gap-1.5">
+            {[
+              item.skills.slice(0, Math.ceil(item.skills.length / 2)),
+              item.skills.slice(Math.ceil(item.skills.length / 2)),
+            ].map(
+              (row, rowIdx) =>
+                row.length > 0 && (
+                  <div key={rowIdx} className="flex flex-wrap justify-center gap-1.5">
+                    {row.map((skill) => (
+                      <span
+                        key={skill}
+                        className="liquid-glass-pill inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                )
+            )}
+          </div>
+        </>
       )}
 
       {item.verifyUrl ? (
-        <div className="sm:hidden mt-4 flex flex-col gap-2.5">
-          <a
-            href={item.verifyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative inline-flex w-full items-center justify-center rounded-full bg-white text-[#0D0D0D] px-12 py-2 h-12 text-lg font-semibold leading-none shadow-md transition-transform active:scale-[0.98]"
+        <a
+          href={item.verifyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="sm:hidden relative mt-4 inline-flex w-full items-center justify-center rounded-full bg-white text-[#0D0D0D] px-12 py-2 h-12 text-lg font-semibold leading-none shadow-md transition-transform active:scale-[0.98]"
+        >
+          <span className="truncate">{item.year.includes("Present") ? "In Progress" : "Verify Certification"}</span>
+          <span
+            className="absolute right-2 flex h-8 w-8 items-center justify-center rounded-full text-white shrink-0"
+            style={{
+              background: item.provider?.toLowerCase().includes("hackerrank")
+                ? "#126B46"
+                : item.provider?.toLowerCase().includes("udemy")
+                  ? "#7C3AED"
+                  : "#D94A18",
+            }}
           >
-            <span className="truncate">{item.year.includes("Present") ? "In Progress" : "Verify Certification"}</span>
-            <span
-              className="absolute right-2 flex h-8 w-8 items-center justify-center rounded-full text-white shrink-0"
-              style={{
-                background: item.provider?.toLowerCase().includes("hackerrank")
-                  ? "#126B46"
-                  : item.provider?.toLowerCase().includes("udemy")
-                    ? "#7C3AED"
-                    : "#D94A18",
-              }}
-            >
-              <ArrowUpRight size={16} strokeWidth={2.5} />
-            </span>
-          </a>
-          <button
-            type="button"
-            onClick={onClose}
-            className="liquid-glass-pill-hover inline-flex w-full items-center justify-center rounded-full h-11 text-base font-semibold leading-none text-white active:scale-[0.98] cursor-pointer"
-          >
-            Close
-          </button>
-        </div>
+            <ArrowUpRight size={16} strokeWidth={2.5} />
+          </span>
+        </a>
       ) : (
         <button
           type="button"
@@ -1214,6 +1249,23 @@ export function Portfolio() {
     if (mobileResumeScrollRef.current) {
       mobileResumeScrollRef.current.scrollTop = 0;
     }
+  }, [resumeOpen]);
+  const [booting, setBooting] = useState(true);
+  const [ready, setReady] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [bentoOpen, setBentoOpen] = useState<AchievementBentoImage | null>(null);
+  const [isBentoPortrait, setIsBentoPortrait] = useState(false);
+
+  const anyOverlayOpen =
+    resumeOpen ||
+    menuOpen ||
+    Boolean(selectedProject) ||
+    Boolean(bentoOpen) ||
+    providersModalOpen;
+
+  useEffect(() => {
+    if (!anyOverlayOpen) return;
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
@@ -1221,49 +1273,26 @@ export function Portfolio() {
     document.body.classList.add("scrollbar-hide");
     document.documentElement.classList.add("scrollbar-hide");
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setResumeOpen(false);
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (providersModalOpen) setProvidersModalOpen(false);
+      else if (bentoOpen) setBentoOpen(null);
+      else if (selectedProject) setSelectedProject(null);
+      else if (resumeOpen) setResumeOpen(false);
+      else if (menuOpen) setMenuOpen(false);
     };
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleEscape);
     return () => {
       document.body.style.overflow = prevBodyOverflow;
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.classList.remove("scrollbar-hide");
       document.documentElement.classList.remove("scrollbar-hide");
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", handleEscape);
     };
-  }, [resumeOpen]);
+  }, [anyOverlayOpen, providersModalOpen, bentoOpen, selectedProject, resumeOpen, menuOpen]);
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [menuOpen]);
-  const [booting, setBooting] = useState(true);
-  const [ready, setReady] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [scrolled, setScrolled] = useState(false);
-  const [bentoOpen, setBentoOpen] = useState<AchievementBentoImage | null>(null);
-  const [isBentoPortrait, setIsBentoPortrait] = useState(false);
-  useEffect(() => {
     setIsBentoPortrait(false);
-    if (!bentoOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setBentoOpen(null);
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
   }, [bentoOpen]);
   const heroRef = useRef<HTMLElement | null>(null);
   const heroInView = useInView(heroRef, { amount: 0.2, once: false });
@@ -1682,7 +1711,7 @@ export function Portfolio() {
             }}
           >
             <h1
-              className="text-center uppercase tracking-[0.015em] leading-[0.95] pt-[0.12em] whitespace-nowrap flex flex-col items-center"
+              className="pointer-events-auto text-center uppercase tracking-[0.015em] leading-[0.95] pt-[0.12em] whitespace-nowrap flex flex-col items-center cursor-default"
               style={{
                 fontFamily: "'Anton', 'Poppins', sans-serif",
                 fontWeight: 400,
@@ -1693,27 +1722,71 @@ export function Portfolio() {
                 initial={{ opacity: 0, x: "-10%", y: 16 }}
                 animate={playHero ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: "-10%", y: 16 }}
                 transition={{ duration: 0.95, delay: playHero ? 0.08 : 0, ease: easeOut }}
-                className="hero-motion-layer block bg-clip-text text-transparent"
-                style={{
-                  fontFamily: "inherit",
-                  backgroundImage:
-                    "linear-gradient(180deg, #FFF7EE 0%, #FFD2B3 58%, #FFA266 100%)",
+                className="group/line hero-motion-layer relative block"
+                style={{ fontFamily: "inherit" }}
+                onMouseMove={(e) => {
+                  if (reduceMotion) return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty("--hx", `${e.clientX - rect.left}px`);
+                  e.currentTarget.style.setProperty("--hy", `${e.clientY - rect.top}px`);
                 }}
               >
-                SOFTWARE
+                <span
+                  className="block bg-clip-text text-transparent transition-opacity duration-300"
+                  style={{
+                    fontFamily: "inherit",
+                    backgroundImage:
+                      "linear-gradient(180deg, #FFF7EE 0%, #FFD2B3 58%, #FFA266 100%)",
+                  }}
+                >
+                  SOFTWARE
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 block bg-clip-text text-transparent opacity-0 transition-opacity duration-300 group-hover/line:opacity-100"
+                  style={{
+                    fontFamily: "inherit",
+                    backgroundImage:
+                      "radial-gradient(280px circle at var(--hx, 50%) var(--hy, 50%), rgba(255,255,255,0.98) 0%, rgba(255,214,179,0.55) 38%, transparent 72%)",
+                  }}
+                >
+                  SOFTWARE
+                </span>
               </motion.span>
               <motion.span
                 initial={{ opacity: 0, x: "10%", y: 16 }}
                 animate={playHero ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: "10%", y: 16 }}
                 transition={{ duration: 0.95, delay: playHero ? 0.2 : 0, ease: easeOut }}
-                className="hero-motion-layer block bg-clip-text text-transparent"
-                style={{
-                  fontFamily: "inherit",
-                  backgroundImage:
-                    "linear-gradient(180deg, #FF9857 0%, #FF5A1F 58%, #D1420B 100%)",
+                className="group/line hero-motion-layer relative block"
+                style={{ fontFamily: "inherit" }}
+                onMouseMove={(e) => {
+                  if (reduceMotion) return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty("--hx", `${e.clientX - rect.left}px`);
+                  e.currentTarget.style.setProperty("--hy", `${e.clientY - rect.top}px`);
                 }}
               >
-                ENGINEER
+                <span
+                  className="block bg-clip-text text-transparent transition-opacity duration-300"
+                  style={{
+                    fontFamily: "inherit",
+                    backgroundImage:
+                      "linear-gradient(180deg, #FF9857 0%, #FF5A1F 58%, #D1420B 100%)",
+                  }}
+                >
+                  ENGINEER
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 block bg-clip-text text-transparent opacity-0 transition-opacity duration-300 group-hover/line:opacity-100"
+                  style={{
+                    fontFamily: "inherit",
+                    backgroundImage:
+                      "radial-gradient(280px circle at var(--hx, 50%) var(--hy, 50%), rgba(255,245,235,0.95) 0%, rgba(255,130,67,0.55) 38%, transparent 72%)",
+                  }}
+                >
+                  ENGINEER
+                </span>
               </motion.span>
             </h1>
           </div>
@@ -1870,24 +1943,65 @@ export function Portfolio() {
 
           <div className="grid md:grid-cols-3 gap-5 lg:gap-6">
             {SERVICES.items.map((item, i) => (
-              <Reveal key={item.title} delay={i * 0.08} y={28}>
+              <motion.div
+                key={item.title}
+                initial={reduceMotion ? false : { opacity: 0, y: 48, scale: 0.94 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{
+                  duration: 0.65,
+                  delay: i * 0.1,
+                  ease: easeOut,
+                }}
+              >
                 <div
-                  className="rounded-[22px] border border-white/[0.06] p-5 sm:p-6 flex flex-col h-full"
+                  className="rounded-[22px] border border-white/[0.06] p-5 sm:p-6 flex flex-col h-full overflow-visible"
                   style={{
                     background: "linear-gradient(to bottom, #141414 0%, #1A1410 42%, #5C2410 100%)",
                   }}
                 >
-                  <div className="flex flex-wrap items-center gap-3 mb-4">
-                    {item.stack.map((tech) => (
-                      <img
-                        key={tech.name}
-                        src={tech.src}
-                        alt={tech.name}
-                        title={tech.name}
-                        className={`h-7 w-7 object-contain ${tech.name === "GitHub" ? "invert" : ""}`}
-                        loading="lazy"
-                      />
-                    ))}
+                  <div className="flex flex-wrap items-center gap-3 mb-4 overflow-visible">
+                    {item.stack.map((tech, techIdx) => {
+                      const arcOffset = (techIdx - (item.stack.length - 1) / 2) * 22;
+                      return (
+                        <motion.img
+                          key={tech.name}
+                          src={tech.src}
+                          alt={tech.name}
+                          title={tech.name}
+                          initial={
+                            reduceMotion
+                              ? false
+                              : {
+                                  opacity: 0,
+                                  x: arcOffset,
+                                  y: -90 - (techIdx % 3) * 18,
+                                  scale: 0.2,
+                                  rotate: techIdx % 2 === 0 ? -36 : 36,
+                                  filter: "brightness(1.9) drop-shadow(0 0 14px rgba(255, 165, 90, 0.95))",
+                                }
+                          }
+                          whileInView={{
+                            opacity: 1,
+                            x: 0,
+                            y: 0,
+                            scale: 1,
+                            rotate: 0,
+                            filter: "brightness(1) drop-shadow(0 0 0px rgba(255, 165, 90, 0))",
+                          }}
+                          viewport={{ once: false, amount: 0.2 }}
+                          transition={{
+                            duration: 0.72,
+                            delay: i * 0.12 + techIdx * 0.085 + 0.12,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className={`h-7 w-7 object-contain will-change-transform ${
+                            tech.name === "GitHub" ? "invert" : ""
+                          }`}
+                          loading="lazy"
+                        />
+                      );
+                    })}
                   </div>
                   <p className="text-base sm:text-lg font-light leading-snug" style={{ color: MUTED }}>
                     {item.quote}
@@ -1899,7 +2013,7 @@ export function Portfolio() {
                     </p>
                   </div>
                 </div>
-              </Reveal>
+              </motion.div>
             ))}
           </div>
         </section>
@@ -2400,7 +2514,7 @@ export function Portfolio() {
                               </div>
                               <div className="mt-8 pt-3 border-t border-white/20">
                                 <p className="text-[11px] font-bold tracking-wider uppercase text-white/70 mb-1">
-                                  Udemy · Abdul Bari
+                                  Udemy Verified
                                 </p>
                                 <p className="text-xs sm:text-[13px] font-medium leading-snug text-white/90">
                                   Data structures, object-oriented concepts, and clean coding.
@@ -2696,7 +2810,7 @@ export function Portfolio() {
                     </button>
                   </div>
                 </div>
-                <p className="mt-3 text-base font-light leading-relaxed text-center text-white">
+                <p className="mt-3 text-base font-light leading-relaxed text-center text-white text-balance">
                   {selectedProject.desc}
                 </p>
                 <div

@@ -398,7 +398,7 @@ export const CERTIFICATIONS = {
     },
     {
       id: "python",
-      issuer: "Udemy · Abdul Bari",
+      issuer: "Udemy",
       title: "Python",
       desc: "Python course certificate — algorithms, data structures, and clean problem-solving.",
       src: "/images/certificates/python.webp",
