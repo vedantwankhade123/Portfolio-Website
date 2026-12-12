@@ -355,5 +355,85 @@ a.project-pill:hover {
       mask-image: linear-gradient(to bottom, black 0%, black 55%, rgba(0, 0, 0, 0.75) 72%, rgba(0, 0, 0, 0.25) 88%, transparent 100%);
       -webkit-mask-image: linear-gradient(to bottom, black 0%, black 55%, rgba(0, 0, 0, 0.75) 72%, rgba(0, 0, 0, 0.25) 88%, transparent 100%);
     }
+
+    .site-header-scrolled::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 -28px 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        rgba(10, 10, 10, 0.92) 0%,
+        rgba(10, 10, 10, 0.72) 55%,
+        rgba(10, 10, 10, 0) 100%
+      );
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 100%);
+    }
+  }
+
+  .liquid-glass-pill {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.05) 48%,
+      rgba(255, 255, 255, 0.12) 100%
+    );
+    backdrop-filter: blur(24px) saturate(200%) brightness(1.08);
+    -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.08);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+      inset 1px 0 0 rgba(255, 255, 255, 0.2),
+      0 10px 28px rgba(0, 0, 0, 0.35);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  .liquid-glass-pill-hover {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, backdrop-filter 0.2s ease, transform 0.15s ease;
+  }
+
+  .liquid-glass-pill-hover:hover,
+  .liquid-glass-pill-hover:active {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.05) 48%,
+      rgba(255, 255, 255, 0.12) 100%
+    );
+    backdrop-filter: blur(24px) saturate(200%) brightness(1.08);
+    -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.08);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+      inset 1px 0 0 rgba(255, 255, 255, 0.2),
+      0 10px 28px rgba(0, 0, 0, 0.35);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  @media (max-width: 639px) {
+    .mobile-liquid-pill {
+      background: linear-gradient(
+        135deg,
+        rgba(32, 32, 38, 0.56) 0%,
+        rgba(16, 16, 20, 0.52) 50%,
+        rgba(26, 26, 32, 0.58) 100%
+      );
+      backdrop-filter: blur(20px) saturate(180%) brightness(0.92);
+      -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(0.92);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow:
+        inset 1px 1.5px 0 rgba(255, 255, 255, 0.36),
+        inset -1px -1px 0 rgba(255, 255, 255, 0.14),
+        0 8px 24px rgba(0, 0, 0, 0.32);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
   }
 }

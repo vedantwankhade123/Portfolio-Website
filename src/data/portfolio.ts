@@ -413,6 +413,13 @@ export type AchievementBentoImage = {
   src: string;
   title: string;
   year: string;
+  provider?: string;
+  providerLogo?: string;
+  subtitle?: string;
+  desc?: string;
+  skills?: string[];
+  verifyUrl?: string;
+  credentialId?: string;
 };
 
 export type AchievementBentoCert = {

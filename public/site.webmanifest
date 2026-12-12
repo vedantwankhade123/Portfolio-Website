@@ -1,0 +1,17 @@
+{
+  "name": "Vedant Wankhade | Full Stack Developer & AI Enthusiast",
+  "short_name": "Vedant Wankhade",
+  "description": "Portfolio of Vedant Wankhade — Full Stack Developer & AI Enthusiast building scalable MERN web platforms, AI agents, and responsive UI/UX.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D0D0D",
+  "theme_color": "#0D0D0D",
+  "icons": [
+    {
+      "src": "/images/profile/vedant.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}

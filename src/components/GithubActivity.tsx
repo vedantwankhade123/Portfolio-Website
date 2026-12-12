@@ -474,7 +474,7 @@ export function GithubActivity({
             {/* Mobile Intelligent View (3-month chunks + larger crisp squares + tap tooltip) */}
             <div className="md:hidden">
               <div className="flex flex-col gap-2 mb-3">
-                <div className="grid grid-cols-4 gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 text-[11px] font-medium">
+                <div className="liquid-glass-pill grid grid-cols-4 gap-1 rounded-full p-1 text-[11px] font-medium">
                   {mobileQuarters.map((q, qIdx) => (
                     <button
                       key={`${q.label}-${qIdx}`}
@@ -484,7 +484,7 @@ export function GithubActivity({
                         setTappedDay(null);
                       }}
                       className={`rounded-full py-1 text-center transition-colors cursor-pointer ${
-                        mobileQuarter === qIdx ? "bg-[#FF5A1F] text-white font-semibold" : "text-white/60 hover:text-white"
+                        mobileQuarter === qIdx ? "bg-[#FF5A1F] text-white font-semibold shadow-sm" : "text-white/80 hover:text-white"
                       }`}
                     >
                       {q.label}
@@ -871,7 +871,7 @@ export function GithubActivity({
             rel="noopener noreferrer"
             className="group inline-flex items-center gap-3 text-sm font-semibold text-white/90 hover:text-white transition-colors"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF5A1F] text-[#0D0D0D] transition-transform group-hover:scale-105">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF5A1F] text-[#0D0D0D] transition-transform group-hover:scale-105">
               <ArrowUpRight size={16} strokeWidth={2.5} />
             </span>
             <span>@{username}</span>
