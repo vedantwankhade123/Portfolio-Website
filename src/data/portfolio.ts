@@ -50,14 +50,13 @@ export const SERVICES = {
       title: "AI-Powered Full-Stack Apps",
       role: "Web platforms & intelligent agents",
       quote:
-        "I build scalable full-stack projects with React, Node, and MongoDB — including AI features with Gemini, agents, and speech APIs that ship to production.",
+        "I build scalable full-stack projects with React, Node.js, Express.js, and MongoDB — including AI features, agents, and speech APIs that ship to production.",
       stack: [
         { name: "React", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" },
         { name: "Node.js", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg" },
+        { name: "Express.js", src: "https://cdn.simpleicons.org/express/FFFFFF" },
         { name: "MongoDB", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg" },
         { name: "Python", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" },
-        { name: "Gemini", src: "https://cdn.simpleicons.org/googlegemini/8E75B2" },
-        { name: "PostgreSQL", src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" },
       ],
     },
     {
@@ -95,7 +94,7 @@ export const STATS = {
   items: [
     { value: "8.74", label: "Current CGPA", title: "Academic excellence" },
     { value: "10+", label: "Projects shipped", title: "Projects built" },
-    { value: "2", label: "Certificates", title: "Wins" },
+    { value: "3", label: "Certificates", title: "Wins" },
     { value: "5+", label: "Participations", title: "Competitions & events" },
   ],
 } as const;
@@ -377,7 +376,7 @@ export const ACHIEVEMENTS = {
 
 export const CERTIFICATIONS = {
   heading: "Certifications",
-  body: "JavaScript & Python certified. Currently pursuing Sheryians Cohort 3.0.",
+  body: "React, JavaScript & Python certified. Currently pursuing Sheryians Cohort 3.0.",
   activeCourse: {
     issuer: "Sheryians Coding School",
     title: "3.0 Job Ready AI Powered Cohort",
@@ -403,6 +402,14 @@ export const CERTIFICATIONS = {
       desc: "Python course certificate — algorithms, data structures, and clean problem-solving.",
       src: "/images/certificates/python.webp",
       tone: "orange" as const,
+    },
+    {
+      id: "react",
+      issuer: "HackerRank",
+      title: "Frontend Developer (React)",
+      desc: "Verified HackerRank role certification in Frontend Development with React.",
+      src: "/images/certificates/react-certificate.png",
+      tone: "cream" as const,
     },
   ],
 } as const;

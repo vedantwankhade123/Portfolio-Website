@@ -355,57 +355,252 @@ function ProjectHighlights({ project }: { project: Project }) {
 }
 
 function CertificationShowcase({ onSelect }: { onSelect: (image: AchievementBentoImage) => void }) {
+  const baseItems = [
+    {
+      ...CERTIFICATIONS.items[0],
+      pending: false,
+      cardTitle: "JavaScript Certification",
+      platformLabel: "HackerRank",
+      dateLabel: "July 2026",
+      themeGrad: "from-[#126B46] via-[#0D3D29] to-[#091811]",
+      accentColor: "#126B46",
+    },
+    {
+      ...CERTIFICATIONS.activeCourse,
+      desc: CERTIFICATIONS.activeCourse.description,
+      id: "sheryians-cohort",
+      pending: true,
+      cardTitle: "Full Stack Certification",
+      platformLabel: "Sheryians",
+      dateLabel: "2024 – Present",
+      themeGrad: "from-[#D94A18] via-[#8F2E10] to-[#1A0F0B]",
+      accentColor: "#D94A18",
+    },
+    {
+      ...CERTIFICATIONS.items[2],
+      pending: false,
+      cardTitle: "Frontend Developer (React)",
+      platformLabel: "HackerRank",
+      dateLabel: "Dec 2026",
+      themeGrad: "from-[#0E7490] via-[#155E75] to-[#081A24]",
+      accentColor: "#0E7490",
+    },
+    {
+      ...CERTIFICATIONS.items[1],
+      pending: false,
+      cardTitle: "Python Certification",
+      platformLabel: "Udemy",
+      dateLabel: "April 2025",
+      themeGrad: "from-[#7C3AED] via-[#5B21B6] to-[#141024]",
+      accentColor: "#7C3AED",
+    },
+  ];
+
+  const count = baseItems.length;
+  const reduceMotion = useReducedMotion();
+  const [activeIndex, setActiveIndex] = useState(1); // Start with Full Stack centered in front
+  const normalizedIndex = ((activeIndex % count) + count) % count;
+  const touchStartXRef = useRef<number | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
+  const didSwipeRef = useRef(false);
+
+  const step = (delta: number) => {
+    setActiveIndex((prev) => prev + delta);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    touchStartXRef.current = touch.clientX;
+    touchStartYRef.current = touch.clientY;
+    didSwipeRef.current = false;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartXRef.current === null || touchStartYRef.current === null) return;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - touchStartXRef.current;
+    const dy = touch.clientY - touchStartYRef.current;
+    touchStartXRef.current = null;
+    touchStartYRef.current = null;
+
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      didSwipeRef.current = true;
+      step(dx < 0 ? 1 : -1);
+    }
+  };
+
+  const jumpTo = (targetMod: number) => {
+    const currentMod = ((activeIndex % count) + count) % count;
+    let delta = targetMod - currentMod;
+    if (delta > count / 2) delta -= count;
+    if (delta < -count / 2) delta += count;
+    setActiveIndex((prev) => prev + delta);
+  };
+
+  // Virtual window of 7 cards (-3 .. +3) keyed by absolute virtual index
+  // so every card smoothly glides along the 3D arc with zero wrap snap-backs.
+  const virtualSlots = [-3, -2, -1, 0, 1, 2, 3].map((offset) => {
+    const virtualIndex = activeIndex + offset;
+    const itemIndex = ((virtualIndex % count) + count) % count;
+    return { virtualIndex, offset, item: baseItems[itemIndex] };
+  });
+
+  const getArcStyle = (offset: number) => {
+    const abs = Math.abs(offset);
+    const sign = Math.sign(offset);
+
+    if (abs === 0) {
+      return {
+        x: "0%",
+        y: 0,
+        scale: 1,
+        rotateZ: 0,
+        rotateY: 0,
+        opacity: 1,
+        zIndex: 30,
+        brightness: 1,
+      };
+    }
+    if (abs === 1) {
+      return {
+        x: `${sign * 78}%`,
+        y: 30,
+        scale: 0.85,
+        rotateZ: sign * 9.5,
+        rotateY: sign * -12,
+        opacity: 0.94,
+        zIndex: 20,
+        brightness: 0.86,
+      };
+    }
+    if (abs === 2) {
+      return {
+        x: `${sign * 138}%`,
+        y: 78,
+        scale: 0.67,
+        rotateZ: sign * 18.5,
+        rotateY: sign * -20,
+        opacity: 0.44,
+        zIndex: 10,
+        brightness: 0.56,
+      };
+    }
+    return {
+      x: `${sign * 185}%`,
+      y: 126,
+      scale: 0.52,
+      rotateZ: sign * 26,
+      rotateY: sign * -26,
+      opacity: 0,
+      zIndex: 0,
+      brightness: 0.4,
+    };
+  };
+
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="grid md:grid-cols-3 items-stretch gap-4 sm:gap-5">
-            {[
-              {
-                ...CERTIFICATIONS.items[0],
-                pending: false,
-                cardTitle: "JavaScript Certification",
-                platformLabel: "HackerRank",
-                dateLabel: "July 2026",
-                themeGrad: "from-[#126B46] via-[#0D3D29] to-[#091811]",
-                accentColor: "#126B46",
-                orderCls: "order-3 md:order-1",
-              },
-              {
-                ...CERTIFICATIONS.activeCourse,
-                desc: CERTIFICATIONS.activeCourse.description,
-                id: "sheryians-cohort",
-                pending: true,
-                cardTitle: "Full Stack Certification",
-                platformLabel: "Sheryians",
-                dateLabel: "2024 – Present",
-                themeGrad: "from-[#D94A18] via-[#8F2E10] to-[#1A0F0B]",
-                accentColor: "#D94A18",
-                orderCls: "order-1 md:order-2",
-              },
-              {
-                ...CERTIFICATIONS.items[1],
-                pending: false,
-                cardTitle: "Python Certification",
-                platformLabel: "Udemy",
-                dateLabel: "April 2025",
-                themeGrad: "from-[#7C3AED] via-[#5B21B6] to-[#141024]",
-                accentColor: "#7C3AED",
-                orderCls: "order-2 md:order-3",
-              },
-            ].map((item, index) => {
-              const modalData = buildCertModal(item.id, item.src, true);
-              return (
-              <Reveal key={item.id} className={`relative min-w-0 ${item.orderCls}`} y={28} delay={index * 0.05}>
+    <div className="relative w-full">
+      {/* 3D Fanned Arc Deck */}
+      <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative mx-auto flex items-center justify-center overflow-hidden py-8 sm:py-10 min-h-[340px] sm:min-h-[410px] md:min-h-[440px] lg:min-h-[475px] touch-pan-y select-none"
+        style={{ perspective: "1400px" }}
+      >
+        {/* Subtle edge fade vignettes */}
+        <div
+          className="pointer-events-none absolute inset-y-0 left-0 z-[35] w-12 sm:w-20 lg:w-28 bg-gradient-to-r from-[#0D0D0D] via-[#0D0D0D]/55 to-transparent"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 z-[35] w-12 sm:w-20 lg:w-28 bg-gradient-to-l from-[#0D0D0D] via-[#0D0D0D]/55 to-transparent"
+          aria-hidden="true"
+        />
+
+        {/* Left Arrow (desktop/tablet only) */}
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          aria-label="Previous certification"
+          className="hidden md:inline-flex absolute left-5 lg:left-8 top-1/2 -translate-y-1/2 z-40 h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-[#141414]/85 text-white backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.55)] transition-all duration-200 hover:border-[#FF5A1F]/70 hover:bg-[#FF5A1F] hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] cursor-pointer"
+        >
+          <ChevronLeft size={22} strokeWidth={2.2} />
+        </button>
+
+        {/* Right Arrow (desktop/tablet only) */}
+        <button
+          type="button"
+          onClick={() => step(1)}
+          aria-label="Next certification"
+          className="hidden md:inline-flex absolute right-5 lg:right-8 top-1/2 -translate-y-1/2 z-40 h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-[#141414]/85 text-white backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.55)] transition-all duration-200 hover:border-[#FF5A1F]/70 hover:bg-[#FF5A1F] hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] cursor-pointer"
+        >
+          <ChevronRight size={22} strokeWidth={2.2} />
+        </button>
+
+        {/* Cards Stage */}
+        <div
+          className="relative flex w-full items-start justify-center"
+          style={{ transformStyle: "preserve-3d" }}
+        >
+          {/* Invisible sizer keeps the stage height tightly matched to the center card */}
+          <div className="invisible pointer-events-none w-[270px] sm:w-[330px] md:w-[355px] lg:w-[390px] p-2.5 sm:p-3">
+            <div className="h-[54px] pb-2.5" />
+            <div className="aspect-[842/595] w-full" />
+          </div>
+
+          {virtualSlots.map(({ virtualIndex, offset, item }) => {
+            const modalData = buildCertModal(item.id, item.src, true);
+            const arc = getArcStyle(offset);
+            const isCenter = offset === 0;
+            const isHidden = Math.abs(offset) >= 3;
+
+            return (
+              <motion.div
+                key={virtualIndex}
+                initial={false}
+                animate={{
+                  x: arc.x,
+                  y: arc.y,
+                  scale: arc.scale,
+                  rotateZ: arc.rotateZ,
+                  rotateY: arc.rotateY,
+                  opacity: arc.opacity,
+                }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.55,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{
+                  zIndex: arc.zIndex,
+                  filter: `brightness(${arc.brightness})`,
+                  transformStyle: "preserve-3d",
+                  pointerEvents: isHidden ? "none" : "auto",
+                }}
+                className="absolute top-0 w-[270px] sm:w-[330px] md:w-[355px] lg:w-[390px] origin-center will-change-transform"
+              >
                 <div
                   role="button"
-                  tabIndex={0}
-                  onClick={() => onSelect(modalData)}
+                  tabIndex={Math.abs(offset) <= 1 ? 0 : -1}
+                  onClick={() => {
+                    if (didSwipeRef.current) {
+                      didSwipeRef.current = false;
+                      return;
+                    }
+                    if (isCenter) {
+                      onSelect(modalData);
+                    } else {
+                      step(offset);
+                    }
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      onSelect(modalData);
+                      if (isCenter) onSelect(modalData);
+                      else step(offset);
                     }
                   }}
-                  className={`group relative flex flex-col w-full overflow-hidden rounded-[1.35rem] bg-gradient-to-b ${item.themeGrad} p-2.5 sm:p-3 text-left shadow-[0_18px_45px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]/70 cursor-pointer`}
+                  className={`group relative flex flex-col w-full overflow-hidden rounded-[1.35rem] border ${
+                    isCenter ? "border-white/30 shadow-[0_26px_70px_rgba(0,0,0,0.72)]" : "border-white/15 shadow-[0_18px_45px_rgba(0,0,0,0.55)]"
+                  } bg-gradient-to-b ${item.themeGrad} p-2.5 sm:p-3 text-left transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]/70 cursor-pointer`}
                 >
                   {/* Top header */}
                   <div className="px-1 pt-0.5 pb-2.5">
@@ -462,10 +657,53 @@ function CertificationShowcase({ onSelect }: { onSelect: (image: AchievementBent
                     </div>
                   </div>
                 </div>
-              </Reveal>
-              );
-            })}
-          </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Pagination dots (+ mobile-only prev/next buttons flanking the dots) */}
+      <div className="mt-4 flex items-center justify-center gap-4 md:gap-2">
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          aria-label="Previous certification"
+          className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-[#141414]/90 text-white shadow-[0_6px_18px_rgba(0,0,0,0.45)] transition-all duration-200 hover:border-[#FF5A1F]/70 hover:bg-[#FF5A1F] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] cursor-pointer"
+        >
+          <ChevronLeft size={18} strokeWidth={2.2} />
+        </button>
+
+        <div className="flex items-center justify-center gap-2" role="tablist" aria-label="Certification slides">
+          {baseItems.map((item, i) => {
+            const active = i === normalizedIndex;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={`Show ${item.cardTitle}`}
+                onClick={() => jumpTo(i)}
+                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                  active
+                    ? "w-7 bg-[#FF5A1F]"
+                    : "w-2 bg-white/25 hover:bg-white/45"
+                }`}
+              />
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => step(1)}
+          aria-label="Next certification"
+          className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-[#141414]/90 text-white shadow-[0_6px_18px_rgba(0,0,0,0.45)] transition-all duration-200 hover:border-[#FF5A1F]/70 hover:bg-[#FF5A1F] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] cursor-pointer"
+        >
+          <ChevronRight size={18} strokeWidth={2.2} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -911,6 +1149,28 @@ function buildCertModal(id: string, src: string, imageOnly?: boolean): Achieveme
         "Exception Handling",
         "Multithreading",
         "NumPy",
+      ],
+    };
+  }
+  if (id === "react") {
+    return {
+      kind: "image",
+      imageOnly,
+      src,
+      year: "December 2026",
+      provider: "HackerRank",
+      providerLogo: "https://cdn.simpleicons.org/hackerrank/00B750",
+      title: "Frontend Developer (React) Certificate",
+      desc: "Verified HackerRank role certification demonstrating proficiency in React, JavaScript, and frontend UI engineering.",
+      verifyUrl: "https://www.hackerrank.com/certificates/75c64f6c7738",
+      credentialId: "75C64F6C7738",
+      skills: [
+        "React.js",
+        "JavaScript",
+        "CSS & Responsive UI",
+        "Component Architecture",
+        "State Management",
+        "Frontend Testing",
       ],
     };
   }
@@ -2095,16 +2355,18 @@ export function Portfolio() {
         </section>
 
         {/* ——— CERTIFICATIONS ——— */}
-        <section id="certifications" className={`${SHELL} ${SECTION_Y} overflow-x-clip`}>
-          <Reveal className="w-full mb-10 md:mb-14 text-center">
-            <TypeTitle
-              text={CERTIFICATIONS.heading}
-              className="text-[clamp(2.1rem,4vw,3.25rem)] font-bold tracking-tight text-white mx-auto text-center"
-            />
-            <p className="mt-3 text-base sm:text-lg font-light leading-relaxed max-w-3xl mx-auto text-center text-balance" style={{ color: MUTED }}>
-              {CERTIFICATIONS.body}
-            </p>
-          </Reveal>
+        <section id="certifications" className={`w-full ${SECTION_Y} overflow-x-clip`}>
+          <div className={SHELL}>
+            <Reveal className="w-full mb-10 md:mb-14 text-center">
+              <TypeTitle
+                text={CERTIFICATIONS.heading}
+                className="text-[clamp(2.1rem,4vw,3.25rem)] font-bold tracking-tight text-white mx-auto text-center"
+              />
+              <p className="mt-3 text-base sm:text-lg font-light leading-relaxed max-w-3xl mx-auto text-center text-balance" style={{ color: MUTED }}>
+                {CERTIFICATIONS.body}
+              </p>
+            </Reveal>
+          </div>
 
           <CertificationShowcase onSelect={setBentoOpen} />
         </section>
